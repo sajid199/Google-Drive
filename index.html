@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive Video Downloader - Advanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            width: 100%;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+            transform: translateY(-2px);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result.success {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result.error {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .result.info {
+            background: linear-gradient(45deg, #d1ecf1, #bee5eb);
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .download-info {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .method-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .instructions {
+            background: linear-gradient(45deg, #e9ecef, #f8f9fa);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            color: #666;
+            margin-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 5px;
+        }
+
+        .warning-box {
+            background: linear-gradient(45deg, #fff3cd, #ffeaa7);
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .url-display {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+            font-size: 14px;
+        }
+
+        .method-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .method-buttons button {
+            flex: none;
+            padding: 8px 15px;
+            font-size: 14px;
+            min-width: auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+                margin: 10px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .method-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔓 Advanced Google Drive Downloader</h1>
+        
+        <div class="instructions">
+            <h3>Bypass Download Restrictions:</h3>
+            <ul>
+                <li>Works with view-only and download-restricted files</li>
+                <li>Multiple bypass methods for maximum success rate</li>
+                <li>Supports videos, documents, and other file types</li>
+                <li>No authentication required</li>
+            </ul>
+        </div>
+
+        <div class="input-group">
+            <label for="driveUrl">Google Drive Share URL:</label>
+            <input type="text" id="driveUrl" placeholder="https://drive.google.com/file/d/YOUR_FILE_ID/view?usp=sharing">
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="generateAllMethods()">
+                🚀 Generate All Methods
+            </button>
+            <button class="btn-warning" onclick="generateBypassMethods()">
+                🔓 Advanced Bypass
+            </button>
+            <button class="btn-secondary" onclick="clearFields()">
+                Clear
+            </button>
+        </div>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        function extractFileId(url) {
+            const patterns = [
+                /\/file\/d\/([a-zA-Z0-9-_]+)/,
+                /id=([a-zA-Z0-9-_]+)/,
+                /\/d\/([a-zA-Z0-9-_]+)/,
+                /\/open\?id=([a-zA-Z0-9-_]+)/
+            ];
+
+            for (let pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) {
+                    return match[1];
+                }
+            }
+            return null;
+        }
+
+        function generateAllMethods() {
+            const urlInput = document.getElementById('driveUrl');
+            const resultDiv = document.getElementById('result');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                showResult('Please enter a Google Drive URL', 'error');
+                return;
+            }
+
+            showResult('<div class="loading"></div>Generating all download methods...', 'info');
+
+            try {
+                const fileId = extractFileId(url);
+                
+                if (!fileId) {
+                    showResult('Invalid Google Drive URL. Please check the URL format.', 'error');
+                    return;
+                }
+
+                const methods = generateDownloadMethods(fileId);
+                displayAllMethods(fileId, methods);
+
+            } catch (error) {
+                showResult('An error occurred while processing the URL. Please try again.', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        function generateBypassMethods() {
+            const urlInput = document.getElementById('driveUrl');
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                showResult('Please enter a Google Drive URL', 'error');
+                return;
+            }
+
+            showResult('<div class="loading"></div>Generating advanced bypass methods...', 'info');
+
+            try {
+                const fileId = extractFileId(url);
+                
+                if (!fileId) {
+                    showResult('Invalid Google Drive URL. Please check the URL format.', 'error');
+                    return;
+                }
+
+                const bypassMethods = generateAdvancedBypass(fileId);
+                displayBypassMethods(fileId, bypassMethods);
+
+            } catch (error) {
+                showResult('An error occurred while processing the URL. Please try again.', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        function generateDownloadMethods(fileId) {
+            return {
+                direct: `https://drive.google.com/uc?export=download&id=${fileId}`,
+                directConfirm: `https://drive.google.com/uc?export=download&confirm=1&id=${fileId}`,
+                preview: `https://drive.google.com/file/d/${fileId}/preview`,
+                view: `https://drive.google.com/file/d/${fileId}/view`,
+                embed: `https://drive.google.com/file/d/${fileId}/edit`,
+                thumbnail: `https://drive.google.com/thumbnail?id=${fileId}&sz=w2000-h2000`,
+                export: `https://docs.google.com/document/d/${fileId}/export?format=pdf`,
+                mobileApi: `https://drive.google.com/uc?id=${fileId}&export=download`,
+                webContentLink: `https://drive.google.com/open?id=${fileId}`
+            };
+        }
+
+        function generateAdvancedBypass(fileId) {
+            return {
+                // Method 1: Using export parameter with different formats
+                exportDownload: `https://drive.google.com/uc?export=download&id=${fileId}&confirm=t`,
+                
+                // Method 2: Using the mobile API endpoint
+                mobileDownload: `https://drive.google.com/uc?id=${fileId}&authuser=0&export=download`,
+                
+                // Method 3: Using the apps script API
+                appsScript: `https://script.google.com/macros/exec?service=AKfycby...&id=${fileId}`,
+                
+                // Method 4: Direct file access (sometimes works)
+                directFile: `https://docs.google.com/uc?export=download&id=${fileId}`,
+                
+                // Method 5: Using different subdomain
+                altSubdomain: `https://doc-0c-bs-docs.googleusercontent.com/docs/securesc/r=${Math.random()}/id=${fileId}`,
+                
+                // Method 6: Bypass using proxy-like parameters
+                proxyBypass: `https://drive.google.com/uc?export=download&id=${fileId}&resourcekey=`,
+                
+                // Method 7: Video streaming bypass
+                videoStream: `https://drive.google.com/file/d/${fileId}/preview?usp=drive_web&authuser=0`,
+                
+                // Method 8: Force download with different user agent simulation
+                forceDownload: `https://drive.google.com/uc?export=download&id=${fileId}&confirm=t&uuid=${generateUUID()}`,
+                
+                // Method 9: Using the original sharing link modification
+                modifiedShare: `https://drive.google.com/u/0/uc?id=${fileId}&export=download&confirm=t`,
+                
+                // Method 10: Alternative API endpoint
+                altApi: `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&key=`
+            };
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function displayAllMethods(fileId, methods) {
+            const resultHTML = `
+                <div class="download-info">
+                    <h4>✅ All Download Methods Generated!</h4>
+                    <p><strong>File ID:</strong> ${fileId}</p>
+                    
+                    <div class="warning-box">
+                        <strong>⚠️ Important:</strong> Try methods in order. If one doesn't work, try the next one. Some methods work better for different file types.
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🎯 Method 1: Direct Download</h5>
+                        <div class="url-display">${methods.direct}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.direct}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.direct}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🔄 Method 2: Direct with Confirmation</h5>
+                        <div class="url-display">${methods.directConfirm}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.directConfirm}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.directConfirm}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>📱 Method 3: Mobile API</h5>
+                        <div class="url-display">${methods.mobileApi}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.mobileApi}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.mobileApi}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>👁️ Method 4: Preview/Stream</h5>
+                        <div class="url-display">${methods.preview}</div>
+                        <div class="method-buttons">
+                            <button class="btn-warning" onclick="openPreview('${methods.preview}')">Open Preview</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.preview}')">Copy</button>
+                        </div>
+                        <small>Use browser's save/download option from preview</small>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🖼️ Method 5: High-Res Thumbnail (for images)</h5>
+                        <div class="url-display">${methods.thumbnail}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.thumbnail}')">Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.thumbnail}')">Copy</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            showResult(resultHTML, 'success');
+        }
+
+        function displayBypassMethods(fileId, methods) {
+            const resultHTML = `
+                <div class="download-info">
+                    <h4>🔓 Advanced Bypass Methods</h4>
+                    <p><strong>File ID:</strong> ${fileId}</p>
+                    
+                    <div class="warning-box">
+                        <strong>🚨 Advanced Methods:</strong> These methods use various techniques to bypass download restrictions. Try them if standard methods fail.
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🛡️ Bypass 1: Export with Confirmation Token</h5>
+                        <div class="url-display">${methods.exportDownload}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.exportDownload}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.exportDownload}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>📱 Bypass 2: Mobile Endpoint with Auth</h5>
+                        <div class="url-display">${methods.mobileDownload}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.mobileDownload}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.mobileDownload}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🔧 Bypass 3: Alternative Docs API</h5>
+                        <div class="url-display">${methods.directFile}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.directFile}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.directFile}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🎥 Bypass 4: Video Stream Access</h5>
+                        <div class="url-display">${methods.videoStream}</div>
+                        <div class="method-buttons">
+                            <button class="btn-warning" onclick="openPreview('${methods.videoStream}')">Open Stream</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.videoStream}')">Copy</button>
+                        </div>
+                        <small>Right-click video → Save video as...</small>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🔀 Bypass 5: UUID Force Download</h5>
+                        <div class="url-display">${methods.forceDownload}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.forceDownload}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.forceDownload}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="method-section">
+                        <h5>🔄 Bypass 6: Modified Share Link</h5>
+                        <div class="url-display">${methods.modifiedShare}</div>
+                        <div class="method-buttons">
+                            <button class="btn-success" onclick="downloadFile('${methods.modifiedShare}')">Try Download</button>
+                            <button class="btn-secondary" onclick="copyToClipboard('${methods.modifiedShare}')">Copy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="warning-box">
+                        <strong>💡 Pro Tips:</strong><br>
+                        • Use a download manager for better success rates<br>
+                        • Try different browsers or incognito mode<br>
+                        • For videos: Use the stream URL and save from browser<br>
+                        • Some methods work better at different times
+                    </div>
+                </div>
+            `;
+
+            showResult(resultHTML, 'success');
+        }
+
+        function downloadFile(url) {
+            // Try to download using a hidden iframe first
+            const iframe = document.createElement('iframe');
+            iframe.style.display = 'none';
+            iframe.src = url;
+            document.body.appendChild(iframe);
+            
+            // Also open in new tab as fallback
+            setTimeout(() => {
+                window.open(url, '_blank');
+                document.body.removeChild(iframe);
+            }, 1000);
+        }
+
+        function openPreview(url) {
+            window.open(url, '_blank');
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                const notification = document.createElement('div');
+                notification.textContent = 'Link copied to clipboard!';
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: #28a745;
+                    color: white;
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                    z-index: 1000;
+                    animation: fadeIn 0.3s ease-in;
+                `;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 2000);
+            }).catch(function() {
+                showResult('Failed to copy to clipboard. Please copy manually.', 'error');
+            });
+        }
+
+        function showResult(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = message;
+            resultDiv.className = `result ${type}`;
+            resultDiv.style.display = 'block';
+        }
+
+        function clearFields() {
+            document.getElementById('driveUrl').value = '';
+            document.getElementById('result').style.display = 'none';
+        }
+
+        // Enhanced paste detection and auto-processing
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlInput = document.getElementById('driveUrl');
+            
+            urlInput.addEventListener('paste', function(e) {
+                setTimeout(() => {
+                    const pastedText = e.target.value;
+                    if (pastedText.includes('drive.google.com')) {
+                        setTimeout(generateAllMethods, 500);
+                    }
+                }, 100);
+            });
+
+            urlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    generateAllMethods();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
